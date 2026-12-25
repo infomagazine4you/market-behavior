@@ -1,0 +1,12 @@
+@font-face{font-family:IRANYekan;src:url(/fonts/IRANYekan.woff2) format('woff2');font-display:swap}
+:root{color-scheme:dark;--bg:#0b1426;--card:#121f38;--ac:#2dd4bf;--line:#24365a;color:#e6edf7;background:var(--bg);font:14px IRANYekan,Tahoma,sans-serif;font-variant-numeric:tabular-nums}
+:lang(en){font-family:'Segoe UI',system-ui,sans-serif}
+body{margin:0}main{max-width:1100px;margin:auto;padding:12px}
+header,.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}h1{font-size:20px;color:var(--ac);margin-inline-end:auto}h2{font-size:16px}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+.on,.go{border-color:var(--ac);color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}
+.stat{background:var(--card);border-radius:8px;padding:10px;display:grid;gap:4px}.stat b{font-size:18px}
+.up{color:#4ade80}.dn{color:#f87171}.warn{color:#fbbf24}
+svg{width:100%;background:var(--card);border-radius:8px}polyline{fill:none;stroke:var(--ac);stroke-width:2}polyline.b{stroke:#fbbf24}polyline.zero{stroke:var(--line)}line{stroke:#7c8db0}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{padding:7px;border-bottom:1px solid var(--line);text-align:start}tr{cursor:pointer}
