@@ -21,7 +21,7 @@ function App(){
   useEffect(()=>{load()},[]);
   useEffect(()=>{document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr'},[lang]);
   const refresh=async()=>{
-    const key=localStorage.getItem('rk')||prompt(t('key'));if(!key)return;
+    const key='none';
     setBusy(true);setErr('');
     try{const r=await fetch(`${URL_}/functions/v1/refresh`,{method:'POST',headers:{...H,'x-refresh-key':key}});
       if(r.status===401)localStorage.removeItem('rk');else localStorage.setItem('rk',key);
