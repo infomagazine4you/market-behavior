@@ -36,3 +36,5 @@ section,.banner,.scroll{box-shadow:0 4px 16px #0003}button{transition:.15s}butto
 .tall{max-height:260px}
 .hist{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;text-align:center}.hist div{display:flex;flex-direction:column;justify-content:flex-end;gap:4px}.hist i{display:block;border-radius:4px 4px 0 0}.hist small{font-size:10px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.stat b{font-size:16px}.info b{font-size:13px}.bcard b{font-size:22px}.hist b{font-size:12px}
+.axis{display:flex;justify-content:space-between;font-size:10px}.axis i{font-style:normal}
