@@ -65,3 +65,18 @@ export function analyze(coin:K[],btc:K[]){
     opposite:change*btcChange<0,n:a.length,
     line:w.map(p=>[+ret(p[0],w[0][0]).toFixed(2),+ret(p[1],w[0][1]).toFixed(2)])};
 }
+
+/** today: from 00:00 UTC (03:30 Iran) to the last closed 15m candle */
+export function dayStats(coin:(K&{o:number})[],btc:(K&{o:number})[],start:number){
+  const m=new Map(coin.map(k=>[k.t,k])),rows=btc.filter(k=>k.t>=start&&m.has(k.t));
+  if(!rows.length||rows[0].t!==start)return null;
+  const p=[m.get(start)!.o,...rows.map(k=>m.get(k.t)!.c)],q=[rows[0].o,...rows.map(k=>k.c)];
+  const a=p.slice(1).map((v,i)=>ret(v,p[i])),b=q.slice(1).map((v,i)=>ret(v,q[i]));
+  const change=ret(p.at(-1)!,p[0]),btcChange=ret(q.at(-1)!,q[0]),n=a.length,enough=n>=20;
+  const vol=Math.sqrt(cov(a,a)),s=vol?change/(vol*Math.sqrt(n)):0,d=s>0?'bull':'bear',z=Math.abs(s);
+  return{change,rel:change-btcChange,n,corr:enough?corr(a,b):null,beta:enough?beta(a,b):null,
+    ...(enough?leadLag(a,b):{lag:'unclear',conf:'low'}),
+    regime:n<8?'nodata':z<CFG.weak?'side':z>=CFG.strong?'strong_'+d:z>=CFG.normal?d:'weak_'+d,
+    newHigh:p.at(-1)!>Math.max(...p.slice(0,-1)),opposite:change*btcChange<0,path:pathStats(p),
+    line:p.map((v,i)=>[+ret(v,p[0]).toFixed(2),+ret(q[i],q[0]).toFixed(2)])};
+}
