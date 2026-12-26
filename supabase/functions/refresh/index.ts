@@ -1,5 +1,5 @@
 import{createClient}from'https://esm.sh/@supabase/supabase-js@2.45.4';
-import{TF,analyze,regime,ret,similar,K}from'./engine.ts';
+import{TF,analyze,regime,ret,similar,dayStats,K}from'./engine.ts';
 declare const Deno:any;
 const API='https://data-api.binance.vision/api/v3';
 // editable exclusion list: stables, wrapped, gold, tokenized assets
@@ -28,17 +28,17 @@ Deno.serve(async(req:Request)=>{
     const top=(await get('/ticker/24hr')).filter((t:any)=>ok.has(t.symbol)&&t.symbol!=='BTCUSDT').sort((a:any,b:any)=>+b.quoteVolume-+a.quoteVolume).slice(0,99);
     const btc:Record<string,(K&{o:number})[]>={};
     for(const tf of TF)btc[tf]=await klines('BTCUSDT',tf);
+    const start=new Date().setUTCHours(0,0,0,0); // 03:30 Iran
     const list=[{symbol:'BTCUSDT'},...top],coins:any[]=[];let next=0,failed=0;
     await Promise.all(Array.from({length:6},async()=>{
       while(next<list.length){const s=list[next++].symbol;
         try{const tf:any={};let price=0;
-          for(const f of TF){const k=s==='BTCUSDT'?btc[f]:await klines(s,f);if(f==='15m')price=k.at(-1)?.c??0;tf[f]=analyze(k,btc[f])}
+          for(const f of TF){const k=s==='BTCUSDT'?btc[f]:await klines(s,f);if(f==='15m')price=k.at(-1)?.c??0;tf[f]=analyze(k,btc[f]);if(f==='15m')tf.day=dayStats(k,btc[f],start)}
           coins.push({symbol:s,price,tf});
         }catch{failed++}
       }
     }));
     if(failed>list.length*.2)throw Error('too many failures');
-    const start=new Date().setUTCHours(0,0,0,0); // 03:30 Iran
     const day=btc['15m'].filter(k=>k.t>=start);
     const history:Record<string,unknown>={};
     for(const tf of TF){
@@ -46,7 +46,8 @@ Deno.serve(async(req:Request)=>{
       history[tf]=similar(h);
     }
     const data={history,missing:list.map((x:any)=>x.symbol).filter(s=>!coins.some(c=>c.symbol===s)),coins,failed,total:list.length,
-      btc:Object.fromEntries(TF.map(f=>[f,regime(btc[f].map(k=>k.c))])),
+      btc:{...Object.fromEntries(TF.map(f=>[f,regime(btc[f].map(k=>k.c))])),day:dayStats(btc['15m'],btc['15m'],start)?.regime??'nodata'},
+      times:{...Object.fromEntries(TF.map((f,i)=>[f,btc[f].slice(-21).map(k=>k.t+[9e5,36e5,144e5,864e5][i])])),day:[start,...day.map(k=>k.t+9e5)]},
       daily:day.length?{open:day[0].o,points:day.map(k=>({t:k.t+900000,price:k.c,pct:ret(k.c,day[0].o)}))}:null};
     const{error}=await db.from('snapshot').upsert({id:1,data,updated_at:new Date().toISOString()});
     if(error)throw error;
