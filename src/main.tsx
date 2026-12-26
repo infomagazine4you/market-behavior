@@ -1,4 +1,4 @@
-import{createRoot}from'react-dom/client';import{useEffect,useState}from'react';import{tr}from'./i18n';import'./app.css';import{MarketMap,Donut,CoinPicker}from'./ui';
+import{createRoot}from'react-dom/client';import{useEffect,useState}from'react';import{tr}from'./i18n';import'./app.css';import{MarketMap,Breadth,CoinPicker}from'./ui';
 const URL_=import.meta.env.VITE_SUPABASE_URL,ANON=import.meta.env.VITE_SUPABASE_ANON_KEY;
 const H={apikey:ANON};
 const TF=['15m','1h','4h','1d'];
@@ -39,7 +39,6 @@ function App(){
   const align=(c:any)=>{const x=TF.map(k=>c.tf[k]?.change);return x.some(v=>v==null)?'nodata':x.every(v=>v>0)?'up':x.every(v=>v<0)?'down':'mixed'};
   const rows=valid.filter((c:any)=>c.symbol.includes(q.toUpperCase())&&(flt==='all'||(flt==='out'?c.tf[tf].rel>0:flt==='under'?c.tf[tf].rel<0:c.tf[tf].regime===flt))).sort((a:any,b:any)=>(b.tf[tf][sort]??b[sort]??-1e9)-(a.tf[tf][sort]??a[sort]??-1e9));
   const day=d?.daily;
-  const stat=(k:string,test:(x:any)=>boolean)=>{const n=valid.filter((c:any)=>test(c.tf[tf])).length;return<Donut key={k} label={t(k)} n={n} total={valid.length} all={alts.length} tone={['pos','out','newHigh'].includes(k)?'#34d399':k==='opposite'?'#fbbf24':'#f87171'}/>};
   const open=(s:string)=>{setSel(s);setPage('lab');scrollTo(0,0)};
   const lc=alts.find((c:any)=>c.symbol===sel)??alts[0];
   const h=d?.history?.[tf];
@@ -55,9 +54,9 @@ function App(){
     {page==='overview'?<>
       <section className="grid">{TF.map(k=><div className={`stat edge ${tone(d.btc[k])}`} key={k}><span dir="ltr">BTC {k}</span><b className={tone(d.btc[k])}>{t(d.btc[k])}</b></div>)}
         <div className="stat"><span>{t('change')} {tf}</span><b dir="ltr">{f(btc?.change)}%</b></div></section>
-      <section className="grid">{stat('pos',x=>x.change>0)}{stat('neg',x=>x.change<0)}{stat('out',x=>x.rel>0)}{stat('under',x=>x.rel<0)}{stat('newHigh',x=>x.newHigh)}{stat('opposite',x=>x.opposite)}</section>
-      {hist}<section><h3>{t('daily')}</h3>{day?<><p>{t('open')}: {day.open} | {t('last')}: {day.points.at(-1).price} ({f(day.points.at(-1).pct)}%) | {t('high')}: {Math.max(...day.points.map((p:any)=>p.price))} | {t('low')}: {Math.min(...day.points.map((p:any)=>p.price))}<br/><small>High/low: close 15m</small></p>
+            {hist}<section><h3>{t('daily')}</h3>{day?<><p>{t('open')}: {day.open} | {t('last')}: {day.points.at(-1).price} ({f(day.points.at(-1).pct)}%) | {t('high')}: {Math.max(...day.points.map((p:any)=>p.price))} | {t('low')}: {Math.min(...day.points.map((p:any)=>p.price))}<br/><small>High/low: close 15m</small></p>
         <Chart a={[0,...day.points.map((p:any)=>p.pct)]} labels={['03:30',...day.points.map((p:any)=>new Date(p.t).toLocaleTimeString('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit'})+' $'+p.price)]}/></>:<p>{t('nodata')}</p>}</section>
+      <Breadth coins={valid} total={alts.length} tf={tf} t={t} open={open}/>
     </>:page==='lab'?(lc?.tf[tf]?(()=>{const x=lc.tf[tf],[up,dn]=split(x.line);return<>
       <CoinPicker coins={alts} value={lc.symbol} tf={tf} t={t} pick={setSel}/>
       <section><Chart name={lc.symbol} a={x.line.map((p:number[])=>p[0])} b={x.line.map((p:number[])=>p[1])} labels={[]}/><small>{t('betaNote')} {t('note')}</small></section>
